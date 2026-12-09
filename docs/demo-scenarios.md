@@ -2,7 +2,7 @@
 
 Same acts as [demo-script.md](demo-script.md), different data. Run **A** as the rehearsal; keep **B** and **C** for the
 session. Each uses its own customer and its own new-customer email, so nothing needs resetting between runs.
-Numbers are live from the tenant with the demo date 27 Nov 2026.
+Numbers are live from the tenant with the demo date 27 Nov 2026. **The demo date is now 9 Dec 2026: for today's numbers and scenarios, see [demo-scenarios-french-summit.md](demo-scenarios-french-summit.md).** A and C have since been run (Northwind €30,000 / Blocked Invoice, Adatum €20,000; customers DEMO-C-1027 to 1029 exist).
 
 **Once, before the rehearsal:** send yourself the three emails at the end (from another mailbox if you can), so the agent
 can find them in act 6.
