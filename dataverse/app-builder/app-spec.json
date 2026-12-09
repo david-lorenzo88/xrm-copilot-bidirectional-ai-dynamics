@@ -598,7 +598,7 @@
   "commands": [
     {
       "entity": "dyn365bc_salesinvoice_v2_0",
-      "label": "Ask Copilot about selected",
+      "label": "Ask Copilot about this view",
       "location": "HomeTab",
       "library": "ppn_askcopilotselected.js",
       "function": "PpnCollections.askAboutSelected"

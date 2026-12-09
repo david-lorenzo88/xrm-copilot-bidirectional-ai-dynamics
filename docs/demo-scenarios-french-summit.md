@@ -95,18 +95,21 @@ Expect €53,000 → **€70,000**, Blocked unchanged.
 
 ## Extra · Ask Copilot from a view (optional, 1 min)
 
-**Not yet run in the tenant: test it once.** It shows that `Xrm.Copilot` works from a view, not only from a form.
+It shows that `Xrm.Copilot` works from a view, not only from a form.
 
-1. Sitemap **Overdue invoices**. Select a few rows: for example 103317 (Northwind), 103413 (Coho Winery) and 103427
-   (Wide World Importers).
-2. Command bar → **Ask Copilot about selected**.
-3. The pane opens with *"Use the Collections tools to look at the 3 invoices I selected and tell me which to chase
-   first, and how: 103317 (Northwind Traders, DEMO-C-1002), …"*. The agent ranks just those invoices.
+1. Sitemap **Overdue invoices**, then switch the view (title drop-down) to **Overdue invoices**: the sitemap opens
+   *All Sales Invoices*, which also lists CRONUS ES's own invoices.
+2. With **nothing selected**, command bar → **Ask Copilot about this view**.
+3. The pane opens with *"Use the Collections tools to look at the N invoices in my current view and tell me which to
+   chase first, and how: 103304 (Fabrikam, Inc., DEMO-C-1001), …"*. The agent ranks them.
 
-**Say:** "Same API, different page: the view's button reads the selection and hands it to the agent."
+**Say:** "Same API, different page: the view's button reads what I'm looking at and hands it to the agent."
+
+Known limit: the button hides when rows are selected (a modern-command visibility behaviour on this table; a
+classic ribbon rule would fix it). The script handles a selection too, for when that's fixed.
 
 Under the hood: a command-bar button (web resource `ppn_askcopilotselected.js`, built by app-builder) →
-`Xrm.Copilot.isM365CopilotEnabled()` → reads the selected invoices → `openM365CopilotPanel()` →
+`Xrm.Copilot.isM365CopilotEnabled()` → reads the view's invoices → `openM365CopilotPanel()` →
 `sendPromptToM365Copilot(prompt, { gptId })`. Nothing is written.
 
 ## The three emails to send yourself
