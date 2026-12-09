@@ -187,8 +187,9 @@ It shows that `Xrm.Copilot` works from a view, not only from a form.
 1. Sitemap **Overdue invoices**, then switch the view (title drop-down) to **Overdue invoices**: the sitemap opens
    *All Sales Invoices*, which also lists CRONUS ES's own invoices.
 2. With **nothing selected**, command bar → **Ask Copilot about this view**.
-3. The pane opens with *"Use the Collections tools to look at the N invoices in my current view and tell me which to
-   chase first, and how: 103304 (Fabrikam, Inc., DEMO-C-1001), …"*. The agent ranks them.
+3. The pane opens with *"Use the Collections tools to prioritize the invoices in my Overdue invoices view and tell me
+   which to chase first, and how."* The agent ranks all overdue invoices: Fabrikam and Northwind first.
+   (In any other view the prompt lists the visible invoices instead, so it always matches the screen.)
 
 **Say:** "Same API, different page: the view's button reads what I'm looking at and hands it to the agent."
 
@@ -196,8 +197,9 @@ Known limit: the button hides when rows are selected (a modern-command visibilit
 classic ribbon rule would fix it). The script handles a selection too, for when that's fixed.
 
 Under the hood: a command-bar button (web resource `ppn_askcopilotselected.js`, built by app-builder) →
-`Xrm.Copilot.isM365CopilotEnabled()` → reads the view's invoices → `openM365CopilotPanel()` →
-`sendPromptToM365Copilot(prompt, { gptId })`. Nothing is written.
+`Xrm.Copilot.isM365CopilotEnabled()` → `updateContext({ entity, filterXML: the view's FetchXML, view })` (the
+documented way to share a view; our agent doesn't read it yet) → `openM365CopilotPanel()` →
+`sendPromptToM365Copilot` naming the view. Nothing is written.
 
 ## Close (1 min)
 

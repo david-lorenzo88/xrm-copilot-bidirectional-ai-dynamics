@@ -1,4 +1,4 @@
-// "Ask Copilot about selected": a command-bar button on the sales invoice views (Overdue invoices).
+// "Ask Copilot about this view": a command-bar button on the sales invoice views (Overdue invoices).
 // Xrm.Copilot is a global client API, so it works from a view as well as from a form: the button reads the
 // selected rows and sends the Collections agent a prompt that names them (the agent doesn't receive the app's
 // updateContext payload, so the prompt carries the selection). Writes nothing.
@@ -24,16 +24,46 @@ PpnCollections.defaultAgentId = async function () {
   }
 };
 
+/** Views whose meaning the agent's tools reproduce exactly: a short prompt names the view instead of its rows. */
+PpnCollections.KNOWN_VIEWS = { "Overdue invoices": true };
+
+/** The grid's current view (name and FetchXML filter), when the control exposes them. */
+PpnCollections.currentView = function (gridControl) {
+  var view = {};
+  try { view.name = gridControl.getViewSelector().getCurrentView().name; } catch (e) { /* no view selector */ }
+  try { view.fetchXml = gridControl.getFetchXml(); } catch (e) { /* not a grid */ }
+  return view;
+};
+
 /** Called by the command with SelectedControl and SelectedControlSelectedItemIds. */
 PpnCollections.askAboutSelected = async function (selectedControl, selectedIds) {
   var copilot = Xrm.Copilot;
   if (!copilot || !(await copilot.isM365CopilotEnabled())) {
     return PpnCollections.alert("Microsoft 365 Copilot isn't available in this app.");
   }
+  var view = PpnCollections.currentView(selectedControl);
+  // Share what's on screen the documented way: the table and the view's filter. Authored agents don't read it yet
+  // (Microsoft Copilot and future agents can), so the prompt below still carries the context.
+  try {
+    await copilot.updateContext(Object.assign({ entity: "dyn365bc_salesinvoice_v2_0" },
+      view.fetchXml ? { filterXML: view.fetchXml } : {}, view.name ? { view: view.name } : {}));
+  } catch (e) { /* context is a bonus */ }
+
+  var gptId = await PpnCollections.defaultAgentId();
+  var noSelection = !selectedIds || !selectedIds.length;
+  if (noSelection && view.name && PpnCollections.KNOWN_VIEWS[view.name]) {
+    // A standard view: name it, and let the agent's tools rebuild the same set (overdue, open, demo customers).
+    await copilot.openM365CopilotPanel();
+    return copilot.sendPromptToM365Copilot(
+      "Use the Collections tools to prioritize the invoices in my " + view.name + " view and tell me which to chase first, and how.",
+      gptId ? { gptId: gptId } : undefined);
+  }
+
+  // A selection, or a view the tools can't reproduce: name the rows themselves.
   var ids = (selectedIds || []).map(function (id) { return String(id).replace(/[{}]/g, "").toLowerCase(); });
   var scope = "I selected";
   if (!ids.length) {
-    // Nothing selected: use the invoices visible in the current view.
+    // Nothing selected in another view: use the invoices visible in it.
     try {
       selectedControl.getGrid().getRows().forEach(function (row) {
         ids.push(String(row.getData().getEntity().getId()).replace(/[{}]/g, "").toLowerCase());
@@ -58,7 +88,6 @@ PpnCollections.askAboutSelected = async function (selectedControl, selectedIds) 
   var prompt = "Use the Collections tools to look at the " + invoices.length + " invoice" + (invoices.length > 1 ? "s" : "") +
     " " + scope + " and tell me which to chase first, and how: " + list + ".";
 
-  var gptId = await PpnCollections.defaultAgentId();
   await copilot.openM365CopilotPanel();
   await copilot.sendPromptToM365Copilot(prompt, gptId ? { gptId: gptId } : undefined);
 };
