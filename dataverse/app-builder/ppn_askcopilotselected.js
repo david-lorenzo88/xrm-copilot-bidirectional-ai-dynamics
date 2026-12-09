@@ -31,6 +31,16 @@ PpnCollections.askAboutSelected = async function (selectedControl, selectedIds) 
     return PpnCollections.alert("Microsoft 365 Copilot isn't available in this app.");
   }
   var ids = (selectedIds || []).map(function (id) { return String(id).replace(/[{}]/g, "").toLowerCase(); });
+  var scope = "I selected";
+  if (!ids.length) {
+    // Nothing selected: use the invoices visible in the current view.
+    try {
+      selectedControl.getGrid().getRows().forEach(function (row) {
+        ids.push(String(row.getData().getEntity().getId()).replace(/[{}]/g, "").toLowerCase());
+      });
+    } catch (e) { /* not a grid */ }
+    scope = "in my current view";
+  }
   if (!ids.length) return PpnCollections.alert("Select one or more invoices first.");
   if (ids.length > PpnCollections.MAX_SELECTED) ids = ids.slice(0, PpnCollections.MAX_SELECTED);
 
@@ -46,7 +56,7 @@ PpnCollections.askAboutSelected = async function (selectedControl, selectedIds) 
     return r.dyn365bc_number + " (" + r.dyn365bc_customername + ", " + r.dyn365bc_customernumber + ")";
   }).join(", ");
   var prompt = "Use the Collections tools to look at the " + invoices.length + " invoice" + (invoices.length > 1 ? "s" : "") +
-    " I selected and tell me which to chase first, and how: " + list + ".";
+    " " + scope + " and tell me which to chase first, and how: " + list + ".";
 
   var gptId = await PpnCollections.defaultAgentId();
   await copilot.openM365CopilotPanel();
