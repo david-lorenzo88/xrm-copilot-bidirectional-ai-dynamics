@@ -93,6 +93,22 @@ Expect €53,000 → **€70,000**, Blocked unchanged.
 
 ---
 
+## Extra · Ask Copilot from a view (optional, 1 min)
+
+**Not yet run in the tenant: test it once.** It shows that `Xrm.Copilot` works from a view, not only from a form.
+
+1. Sitemap **Overdue invoices**. Select a few rows: for example 103317 (Northwind), 103413 (Coho Winery) and 103427
+   (Wide World Importers).
+2. Command bar → **Ask Copilot about selected**.
+3. The pane opens with *"Use the Collections tools to look at the 3 invoices I selected and tell me which to chase
+   first, and how: 103317 (Northwind Traders, DEMO-C-1002), …"*. The agent ranks just those invoices.
+
+**Say:** "Same API, different page: the view's button reads the selection and hands it to the agent."
+
+Under the hood: a command-bar button (web resource `ppn_askcopilotselected.js`, built by app-builder) →
+`Xrm.Copilot.isM365CopilotEnabled()` → reads the selected invoices → `openM365CopilotPanel()` →
+`sendPromptToM365Copilot(prompt, { gptId })`. Nothing is written.
+
 ## The three emails to send yourself
 
 **D · Objet : Ouverture de compte – Lumière Bistro SARL**

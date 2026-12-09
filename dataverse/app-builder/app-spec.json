@@ -586,5 +586,22 @@
         }
       ]
     }
+  ],
+  "webResources": [
+    {
+      "name": "ppn_askcopilotselected.js",
+      "displayName": "Ask Copilot about selected invoices",
+      "type": "js",
+      "contentPath": "ppn_askcopilotselected.js"
+    }
+  ],
+  "commands": [
+    {
+      "entity": "dyn365bc_salesinvoice_v2_0",
+      "label": "Ask Copilot about selected",
+      "location": "HomeTab",
+      "library": "ppn_askcopilotselected.js",
+      "function": "PpnCollections.askAboutSelected"
+    }
   ]
 }
